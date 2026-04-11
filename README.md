@@ -13,8 +13,7 @@
 ```
 nanovg-bindcraft/
 ├── docs/
-│   ├── bindcraft.md                    # 课程主文档（大纲+技巧库+评分标准+学习日志）
-│   └── nanovg大师课（微进度）.md         # 课程进度追踪
+│   └── bindcraft.md                    # 课程主文档（大纲+技巧库索引+评分标准+学习日志）
 │
 ├── techniques/                         # 技法手册（6篇）
 │   ├── nanovg-技法-01-总览与方法论.md
@@ -24,12 +23,12 @@ nanovg-bindcraft/
 │   ├── nanovg-技法-05-2.5D渲染工具库.md
 │   └── nanovg-技法-06-踩坑速查表.md
 │
-├── lessons/                            # 课题代码（毕业版+迭代过程）
+├── lessons/                            # 课题代码（毕业版）
 │   ├── L3-01/casual-menu.lua           #   休闲游戏主界面
-│   ├── L3-02/R21-rpg-panel.lua         #   卡通RPG对话框+背包
+│   ├── L3-02/rpg-panel.lua             #   卡通RPG对话框+背包
 │   ├── L3-03/rhythm-hud.lua            #   极简音游HUD
-│   ├── L4-02/R4~R10-spellbook.lua      #   魔法书/技能树（含7轮迭代）
-│   ├── LG1-01/R7-flat-game-icons.lua   #   魔法药水瓶图标
+│   ├── L4-02/spellbook.lua             #   魔法书/技能树面板
+│   ├── LG1-01/flat-game-icons.lua      #   魔法药水瓶图标
 │   ├── LG2-01/chibi-characters.lua     #   猫头鹰守护者角色
 │   └── LG3-01/four-seasons-trees.lua   #   魔法森林夜景
 │
@@ -48,14 +47,14 @@ nanovg-bindcraft/
 | L1-01 | 商业级圆角按钮 | 4.50 | 7轮 | 待补 |
 | L2-01 | 卡片组件（阴影层级） | 4.50 | 7轮 | 待补 |
 | L2-02 | 商业级输入框组件 | 4.51 | 7轮 | 待补 |
-| L3-01 | 休闲游戏主界面（糖果色） | 4.51 | 6轮 | ✅ |
-| L3-02 | 卡通 RPG 对话框+背包 | 4.50 | 21轮 | ✅ |
-| L3-03 | 极简音游 HUD | 4.51 | 4轮 | ✅ |
-| LG1-01 | 魔法药水瓶（图标） | 4.51 | 7轮 | ✅ |
-| LG2-01 | 猫头鹰守护者（角色） | 4.51 | - | ✅ |
-| LG3-01 | 魔法森林夜景（场景） | 4.50 | - | ✅ |
+| L3-01 | 休闲游戏主界面（糖果色） | 4.51 | 6轮 | [casual-menu.lua](lessons/L3-01/casual-menu.lua) |
+| L3-02 | 卡通 RPG 对话框+背包 | 4.50 | 21轮 | [rpg-panel.lua](lessons/L3-02/rpg-panel.lua) |
+| L3-03 | 极简音游 HUD | 4.51 | 4轮 | [rhythm-hud.lua](lessons/L3-03/rhythm-hud.lua) |
+| LG1-01 | 魔法药水瓶（图标） | 4.51 | 7轮 | [flat-game-icons.lua](lessons/LG1-01/flat-game-icons.lua) |
+| LG2-01 | 猫头鹰守护者（角色） | 4.51 | - | [chibi-characters.lua](lessons/LG2-01/chibi-characters.lua) |
+| LG3-01 | 魔法森林夜景（场景） | 4.50 | - | [four-seasons-trees.lua](lessons/LG3-01/four-seasons-trees.lua) |
 | L4-01 | 中世纪 RPG 背包（拟物） | 4.52 | 4轮 | 待补 |
-| L4-02 | 魔法书/技能树面板 | 4.50 | 10轮 | ✅ |
+| L4-02 | 魔法书/技能树面板 | 4.50 | 10轮 | [spellbook.lua](lessons/L4-02/spellbook.lua) |
 
 **统计**: 11 课题毕业，7 课题已归档代码，4 课题待补代码
 
