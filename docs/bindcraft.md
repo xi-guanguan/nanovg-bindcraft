@@ -105,7 +105,7 @@ AI 无法直接看到渲染结果，仅靠代码分析进行"盲评"存在系统
 - [x] **L4-02**: 魔法书 / 技能树面板（羊皮纸 + 魔法符文 + 发光粒子）— **4.50/5** ✓
   - 参考：Hogwarts Legacy, Path of Exile
   - 核心技法：羊皮纸质感（纤维+狐斑）、皮革封面（颗粒+划痕）、符文发光、技能树连线、分支染色
-- [ ] **L4-03**: 蒸汽朋克仪表盘（黄铜齿轮 + 压力表 + 指针）
+- [x] **L4-03**: 蒸汽朋克仪表盘（黄铜齿轮 + 压力表 + 指针）— **4.50/5** ✓
   - 参考：Bioshock, Frostpunk
   - 核心技法：金属拉丝纹理、齿轮/铆钉、模拟指针、蒸汽粒子
 
@@ -294,6 +294,7 @@ AI 无法直接看到渲染结果，仅靠代码分析进行"盲评"存在系统
 | T-006a\~d | Combo阶梯色系、双层辉光、CRT扫描线、渐变淡出 | L3-03 | 学习日志 L3-03 |
 | T-007a\~e | hash()伪随机、皮革波纹、木纹节疤、稀有度体系、压边暗影 | L4-01 | 学习日志 L4-01 |
 | T-008a\~d | 羊皮纸纤维、老化狐斑、精致锁头、分支染色 | L4-02 | 学习日志 L4-02 |
+| T-009a~d | 刻度跳过区、数值凹窗、nvgTextBounds用法、迷你表独立振荡 | L4-03 | 学习日志 L4-03 |
 ---
 
 ## 评分标准（8 维度）
@@ -911,3 +912,118 @@ end
 | 3 | R5-R7 动效维度卡在4.40 | 节点脉冲范围太窄(0.85~1.0) | R7 扩大到0.40~1.0，三层辉光替代单层 |
 | 4 | R9 总分4.49差0.01毕业 | D1(4.45)+D5(4.45)两个维度拖后腿 | R10 信息面板补内容(D1) + 锁头精致化+符文环(D5) |
 | 5 | git push origin main 失败 | Gitee 默认分支是 master 不是 main | 改用 git push origin master |
+
+---
+
+### L4-03: 蒸汽朋克仪表盘（黄铜齿轮 + 压力表 + 指针 + 蒸汽粒子）
+
+- **日期**: 2026-04-11
+- **状态**: 完成 (4.50/5 达标)
+- **目标**: 绘制蒸汽朋克仪表盘：3个主仪表盘（BOILER PRESSURE / STEAM FLOW / TEMPERATURE）+ 4个迷你仪表 + 黄铜齿轮装饰 + 蒸汽粒子 + 铆钉/管道 + 铭牌 + LED指示灯面板 + 数值凹窗
+- **迭代次数**: 4 轮（~588行）
+- **风格**: 拟物/蒸汽朋克 — 黄铜金属+压力表+工业风
+
+| 轮次 | 评分 | 关键改进 |
+|------|------|---------|
+| R1 | 3.50/5 | 基础管线：背景面板+3主表盘(弧线刻度+指针)+4迷你表+齿轮+铆钉+蒸汽粒子+铭牌 |
+| R2 | 4.00/5 | 结构增强：管道环+管道连接件、刻度标签跳过底部(-50°~+45°)、数值凹窗(黄铜边框+内阴影)、LED指示灯面板(SYS/WARN/ERR)、迷你表百分比文本 |
+| R3 | 4.03/5 | 底部跳过区仍不足(95°范围)、迷你表全显示"5%"无变化、凹窗偏小 |
+| R4 | **4.50/5** | 跳过区扩大至125°(angleDeg>-80)、迷你表独立真实数值(RPM/VOLT/FUEL/COOL)+大振幅振荡、凹窗放大(0.82×0.40)、nvgTextBounds修复、LED面板重定位到铭牌右侧 |
+
+- **R4 8维评分**: D1构图 4.50 / D2配色 4.50 / D3光影 4.50 / D4质感 4.50 / D5图标符号 4.50 / D6排版文字 4.50 / D7动效 4.50 / D8装饰细节 4.50
+- **核心收获**:
+  - 仪表盘刻度跳过区 = 底部弧段(angleDeg > -80 and angleDeg <= 45)不渲染数字标签，避免与名称/数值/单位文本重叠
+  - 跳过区宽度经验值：95°不够(R3仍有重叠)，125°刚好覆盖所有底部标签(R4干净)
+  - nvgTextBounds 在 UrhoX 中返回 advance width 作为返回值，**不填充传入的 Lua table**（与 C API 的 float bounds[4] 不同）
+  - 迷你表真实数值 = 每个表独立的 baseVal + dispLabel + dispUnit + dispScale，配合大振幅独立sin振荡(0.08~0.12)
+  - 仪表盘渲染管线 = 外圈金属环(LinearGradient黄铜) → 表面底色(RadialGradient暗色) → 刻度弧线+刻度线 → 数字标签(跳过区过滤) → 数值凹窗(黄铜边框+内阴影+数值+单位) → 指针(三角形+中心螺帽) → 铭牌
+  - 黄铜金属渐变 = LinearGradient(185,155,85 → 140,115,55)，配合环境光(alpha 15~30的RadialGradient高光)
+  - 蒸汽粒子 = 从管道接头上升，hash()确定初始位置，globalTime驱动生命周期，alpha随高度衰减
+  - 齿轮绘制 = 外齿(方波切割) + 内孔 + 辐条，绕中心旋转(globalTime * speed)
+  - LED指示灯 = 三色(绿SYS/黄WARN/红ERR) + 圆形金属底座 + 发光RadialGradient + 脉冲呼吸
+  - 管道环 = nvgArc半弧 + LinearGradient金属渐变 + strokeWidth 6~8px + 两端圆头连接件
+- **关键转折点**: R1→R2(+0.50)引入管道/凹窗/LED/跳过区是结构性跃升；R3→R4(+0.47)修复跳过区宽度+迷你表真实数值是D5/D6维度的决定性修复
+- **效率总结**: 4轮达标。R1铺基础管线→R2结构性大升级→R3截图暴露跳过区不足→R4精准扩大跳过区+迷你表改造。验证了截图验证法对"看似正确但视觉不对"问题的关键价值
+
+#### 新增技巧
+
+**T-009a: 仪表盘刻度跳过区（底部标签防重叠）**
+
+圆形仪表盘的底部弧段与名称/数值文本重叠，需跳过渲染数字标签：
+
+```lua
+-- [L4-03] 关键参数：跳过区范围
+-- R3: angleDeg > -50 and angleDeg <= 45  → 95°范围，不够！"200","300"等仍可见
+-- R4: angleDeg > -80 and angleDeg <= 45  → 125°范围，干净！
+local angleDeg = math.deg(angle)
+local skipLabel = (angleDeg > -80 and angleDeg <= 45)
+if fontNormal >= 0 and not skipLabel then
+    -- 仅在非跳过区绘制数字标签
+    nvgFontSize(ctx, r * 0.18)
+    nvgText(ctx, lx, ly, tostring(math.floor(minVal + i * step)), nil)
+end
+-- 刻度线始终绘制（只跳过数字，不跳过线）
+```
+
+**T-009b: 数值凹窗（黄铜边框嵌入式显示）**
+
+表盘中下方的凹陷窗口显示当前数值，模拟真实仪表的机械窗口：
+
+```lua
+-- [L4-03] 凹窗尺寸：宽=半径×0.82, 高=半径×0.40（R3的0.70×0.32太小）
+local ww, wh = r * 0.82, r * 0.40
+local wx, wy = cx - ww/2, cy + r * 0.18
+
+-- 黄铜边框（外框LinearGradient）
+nvgRoundedRect(ctx, wx-2, wy-2, ww+4, wh+4, 4)
+nvgFillPaint(ctx, nvgLinearGradient(ctx, wx, wy, wx, wy+wh,
+    nvgRGBA(185,155,85,220), nvgRGBA(140,115,55,220)))
+
+-- 暗色内底 + 内阴影
+nvgRoundedRect(ctx, wx, wy, ww, wh, 3)
+nvgFillColor(ctx, nvgRGBA(15,18,12,230))
+-- BoxGradient内阴影(feather=6, spread=3)
+nvgFillPaint(ctx, nvgBoxGradient(ctx, wx, wy, ww, wh, 3, 6,
+    nvgRGBA(0,0,0,120), nvgRGBA(0,0,0,0)))
+```
+
+**T-009c: nvgTextBounds UrhoX 用法（返回值而非table）**
+
+UrhoX 的 nvgTextBounds 与 C API 不同，不填充传入的 table：
+
+```lua
+-- ❌ 错误（C API 风格，UrhoX 中 bounds 不被填充）
+local bounds = {}
+nvgTextBounds(ctx, 0, 0, text, nil, bounds)
+local textW = bounds[3] - bounds[1]  -- nil arithmetic error\!
+
+-- ✅ 正确（UrhoX：返回 advance width）
+local advanceWidth = nvgTextBounds(ctx, 0, 0, text, nil, nil)
+-- advanceWidth 即文本渲染宽度，可用于居中/对齐计算
+```
+
+**T-009d: 迷你仪表独立振荡（大振幅+独立频率）**
+
+每个迷你表使用独立的 sin 频率和振幅，避免同步单调：
+
+```lua
+-- [L4-03] 每个表独立频率+振幅，clamp到[0.10, 0.95]
+MINI_GAUGES[1].value = math.max(0.10, math.min(0.95,
+    MINI_GAUGES[1].baseVal + math.sin(globalTime * 0.8) * 0.12
+                           + math.sin(globalTime * 2.1) * 0.05))
+MINI_GAUGES[2].value = math.max(0.10, math.min(0.95,
+    MINI_GAUGES[2].baseVal + math.sin(globalTime * 1.1 + 1.0) * 0.10
+                           + math.cos(globalTime * 1.8) * 0.06))
+-- 振幅0.10~0.12 + 二次谐波0.05~0.06 = 自然波动感
+-- baseVal 不同 → 静态位置差异；频率不同 → 动态运动差异
+```
+
+#### 踩坑记录
+
+| # | 问题 | 原因 | 修复 |
+|---|------|------|------|
+| 1 | R3底部刻度数字仍与名称重叠 | 跳过区95°(angleDeg>-50)不够宽，"200","300","50","350"等仍在可见范围 | R4扩大到125°(angleDeg>-80)，彻底覆盖所有底部标签 |
+| 2 | nvgTextBounds运行时nil错误 | UrhoX的nvgTextBounds不填充传入的Lua table，与C API(float bounds[4])不同 | 改用返回值：`local adv = nvgTextBounds(ctx, 0, 0, text, nil, nil)` |
+| 3 | 迷你表全部显示"5%"无变化 | 振荡振幅太小(0.003)，且所有表共享同一baseVal | 独立baseVal+dispScale+大振幅(0.10~0.12)+独立频率 |
+| 4 | `"\xC2\xB0""F"` LSP语法错误 | 双引号字符串拼接语法(`"""`三引号)导致miss-sep-in-table | 合并为单字符串：`"\xC2\xB0F"` |
+| 5 | 跳过区宽度经验值 | 95°看起来足够但截图证明不够 | 截图验证法再次证明价值：视觉问题必须用截图确认 |
